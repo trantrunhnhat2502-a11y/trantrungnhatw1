@@ -1,0 +1,7 @@
+<?php
+require_once __DIR__.'/config.php';if(is_admin()){header('Location: '.base_url('quantri-vuonxanh/'));exit;}$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();try{$stmt=db()->prepare('SELECT * FROM admins WHERE username=? LIMIT 1');$stmt->execute([trim($_POST['username']??'')]);$admin=$stmt->fetch();if($admin&&password_verify($_POST['password']??'',$admin['password_hash'])){session_regenerate_id(true);$_SESSION['admin_id']=$admin['id'];$_SESSION['admin_username']=$admin['username'];header('Location: '.base_url('quantri-vuonxanh/'));exit;}$error='Tên đăng nhập hoặc mật khẩu không đúng.';}catch(Throwable $e){$error='Chưa kết nối được cơ sở dữ liệu. Kiểm tra MySQL và chạy setup.php.';}}
+$pageTitle='Đăng nhập quản trị';require __DIR__.'/includes/header.php';
+?>
+<main class="login-wrap"><form method="post" class="login-card"><input type="hidden" name="csrf_token" value="<?=e(csrf_token())?>"><div class="login-logo">🌿</div><div class="eyebrow">KHU VỰC QUẢN TRỊ RIÊNG</div><h1>Đăng nhập quản trị</h1><p>Quản lý sản phẩm, giá bán, giá thuê và đơn đặt hàng.</p><?php if($error):?><div class="notice error"><?=e($error)?></div><?php endif;?><label>Tên đăng nhập<input name="username" required autocomplete="username"></label><label>Mật khẩu<input type="password" name="password" required autocomplete="current-password"></label><button class="btn btn-wide" type="submit">Đăng nhập</button><a class="back-link centered" href="<?=e(base_url('index.php'))?>">← Về trang cửa hàng</a></form></main>
+<?php require __DIR__.'/includes/footer.php';?>
